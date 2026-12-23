@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NovaBlog - Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Quicksand', 'Noto Sans SC', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255, 220, 240, 0.6) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(200, 220, 255, 0.5) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 90%, rgba(230, 210, 255, 0.5) 0%, transparent 60%),
+      linear-gradient(180deg, #fdf5f7 0%, #f0e8f8 40%, #e0e8f5 100%);
+    color: #383052;
+  }
+
+  /* 图标统一 */
+  .ic { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .ic-sm { width: 13px; height: 13px; }
+  .ic-lg { width: 20px; height: 20px; }
+  .ic-xl { width: 26px; height: 26px; }
+
+  /* 漂浮粒子 */
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 8px rgba(255, 220, 240, 0.9);
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.4); } }
+  .cloud { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.45); filter: blur(30px); }
+
+  /* 玻璃 */
+  .glass {
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(180, 160, 220, 0.12);
+  }
+
+  /* ============ 整体布局 ============ */
+  .app {
+    position: relative; z-index: 1;
+    height: 100vh; padding: 14px 20px 62px;
+    display: grid;
+    grid-template-columns: 236px 1fr 296px;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+  }
+  .sidebar { grid-row: 1 / 3; }
+  .topbar { grid-column: 2 / 4; }
+  .center { grid-column: 2; grid-row: 2; }
+  .panel { grid-column: 3; grid-row: 2; }
+
+  /* ============ 左侧导航 ============ */
+  .sidebar {
+    padding: 18px 14px 14px;
+    display: flex; flex-direction: column; gap: 13px;
+    overflow: hidden;
+    margin-bottom: -52px;   /* 延伸到窗口底部，留 10px 与音乐条一致 */
+    /* 偏实感的米白玻璃 */
+    background: linear-gradient(160deg, rgba(255, 252, 248, 0.82), rgba(252, 246, 250, 0.74));
+    backdrop-filter: blur(22px) saturate(120%); -webkit-backdrop-filter: blur(22px) saturate(120%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 8px 30px rgba(186, 170, 200, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: linear-gradient(135deg, #c084fc, #f9a8d4);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(192, 132, 252, 0.35);
+  }
+  .brand-name { font-size: 17px; font-weight: 700; color: #6b4fa8; line-height: 1.1; }
+  .brand-sub { font-size: 9px; color: #8e7cb8; letter-spacing: 0.04em; }
+  .brand-collapse {
+    margin-left: auto; width: 24px; height: 24px; border-radius: 50%;
+    background: rgba(255,255,255,0.7); border: 1px solid rgba(255,255,255,0.9);
+    display: flex; align-items: center; justify-content: center;
+    color: #6b5996; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(186, 170, 200, 0.18);
+  }
+
+  .avatar-block { text-align: center; padding: 2px 0 2px; flex-shrink: 0; }
+  .avatar-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 9px; }
+  .avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, #f9a8d4, #c084fc);
+    border: 3px solid rgba(255,255,255,0.9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; color: #fff; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(249, 168, 212, 0.35);
+  }
+  .online-dot {
+    position: absolute; right: 4px; bottom: 6px;
+    width: 13px; height: 13px; border-radius: 50%;
+    background: #4ade80; border: 2px solid #fff;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.18);
+  }
+  .avatar-name { font-size: 15px; font-weight: 700; color: #463a6b; }
+  .avatar-sub { font-size: 10px; color: #8e7cb8; margin-top: 2px; }
+
+  /* 头像下方社交图标 */
+  .social-row { display: flex; justify-content: center; gap: 12px; margin-top: 11px; }
+  .social-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(255,255,255,0.9);
+    display: flex; align-items: center; justify-content: center;
+    color: #6f5e97; cursor: pointer; transition: all .2s;
+    box-shadow: 0 2px 8px rgba(186, 170, 200, 0.14);
+  }
+  .social-btn:hover { background: #fff; color: #7a4fc0; transform: translateY(-2px); }
+
+  .nav-menu { display: flex; flex-direction: column; gap: 1px; flex-shrink: 0; }
+  .nav-item {
+    position: relative;
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 10px 7px 12px; border-radius: 11px;
+    font-size: 12.5px; color: #5f4f85; cursor: pointer;
+    transition: all .2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.5); color: #6b4fa8; }
+  .nav-item.active {
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.22), rgba(249, 168, 212, 0.22));
+    color: #6b4fa8; font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.28);
+  }
+  .nav-item.active::before {
+    content: ''; position: absolute; left: 3px; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 60%; border-radius: 2px;
+    background: linear-gradient(180deg, #c084fc, #f9a8d4);
+  }
+  .nav-count { margin-left: auto; font-size: 10px; color: #9583bd; font-weight: 500; }
+  .nav-item.active .nav-count {
+    font-size: 9px; padding: 1px 8px; border-radius: 9px;
+    background: linear-gradient(135deg, #c084fc, #f9a8d4); color: #fff; font-weight: 600;
+  }
+
+  .tags-block { min-height: 0; overflow: hidden; flex-shrink: 1; }
+  .tags-title {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 600; color: #8e7cb8; letter-spacing: 0.05em; margin-bottom: 7px;
+  }
+  .tags-more {
+    margin-left: auto; display: flex; align-items: center; gap: 2px;
+    font-size: 9px; color: #b8a6e0; font-weight: 500; cursor: pointer;
+  }
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 5px; max-height: 92px; overflow: hidden; }
+  .tag {
+    font-size: 10.5px; padding: 3px 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.62); color: #6f5e97;
+    border: 1px solid rgba(255,255,255,0.9);
+    cursor: pointer; transition: all .15s;
+  }
+  .tag:hover { background: #fff; color: #9b6fd4; }
+
+  /* 侧栏底部：心形 + 小猫 */
+  .sidebar-foot {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    margin-top: auto; padding-top: 8px; flex-shrink: 0;
+    color: #f0a8c8;
+  }
+  .cat-float {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.9);
+    display: flex; align-items: center; justify-content: center;
+    color: #a986cf;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* ============ 中央区 ============ */
+  .center { display: flex; flex-direction: column; min-width: 0; }
+
+  /* 顶栏：无外层卡片，各控件独立悬浮 */
+  .topbar {
+    padding: 0;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .search-bar {
+    width: 300px; flex: 0 0 300px; display: flex; align-items: center; gap: 9px;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.42);
+    border-radius: 999px;
+    padding: 8px 16px; color: #7f6bab;
+    box-shadow: 0 4px 18px rgba(180, 160, 220, 0.12);
+  }
+  .search-bar input { flex: 1; border: none; outline: none; background: transparent; font-size: 12.5px; color: #6b5a9a; }
+  .search-bar input::placeholder { color: #9583bd; }
+  .topbar-right { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.42);
+    box-shadow: 0 4px 18px rgba(180, 160, 220, 0.12);
+    display: flex; align-items: center; justify-content: center;
+    color: #6b5996; cursor: pointer;
+    transition: all .18s;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.38); color: #7a5fb8; }
+  .follow-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, #c084fc, #f9a8d4);
+    color: #fff; font-size: 12px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(192, 132, 252, 0.32);
+    cursor: pointer;
+  }
+
+  /* 螺旋区 */
+  .spiral-area {
+    flex: 1; position: relative; overflow: hidden;
+    margin-top: 14px; padding: 20px;
+  }
+  .spiral-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(255,255,255,0.3) 0%, transparent 70%); }
+  .orbit { position: absolute; border-radius: 50%; border: 1px dashed rgba(192, 132, 252, 0.22); top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+  .spiral-card {
+    position: absolute;
+    width: 186px; padding: 14px;
+    transition: all .3s; cursor: pointer;
+  }
+  .spiral-card:hover { transform: scale(1.08) translateY(-8px); box-shadow: 0 12px 40px rgba(192, 132, 252, 0.3); }
+  .card-icon {
+    width: 34px; height: 34px; border-radius: 11px;
+    background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.5);
+    display: flex; align-items: center; justify-content: center;
+    color: #9268bd; margin-bottom: 8px;
+  }
+  .spiral-card h3 { font-size: 15px; font-weight: 700; color: #463a6b; }
+  .spiral-card p { font-size: 10.5px; color: #8e7cb8; margin-top: 3px; }
+
+  .card-tech { top: 8%; right: 10%; transform: rotate(-6deg); }
+  .card-life { top: 28%; left: 6%; transform: rotate(4deg); }
+  .card-travel { top: 42%; left: 29%; width: 236px; transform: rotate(-2deg); }
+  .card-design { bottom: 16%; left: 13%; transform: rotate(3deg); }
+  .card-project { bottom: 10%; right: 15%; transform: rotate(-4deg); }
+
+  .explore-btn {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 7px;
+    padding: 9px 18px; border-radius: 15px;
+    background: rgba(255,255,255,0.32);
+    border: 1px solid rgba(255,255,255,0.45);
+    color: #8352c4; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 4px 16px rgba(192, 132, 252, 0.18);
+    cursor: pointer;
+  }
+
+  /* ============ 右侧面板 ============ */
+  .panel {
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    overflow: hidden;
+    align-self: center;     /* 垂直居中于中间螺旋玻璃卡 */
+    height: fit-content;
+  }
+  .panel-header { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .panel-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #463a6b; }
+  .panel-title .ic { color: #a45fdc; }
+  .panel-more { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: #9583bd; cursor: pointer; }
+
+  .featured {
+    border-radius: 16px; overflow: hidden;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.35);
+    cursor: pointer; transition: all .25s;
+    flex-shrink: 0;
+  }
+  .featured:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(192, 132, 252, 0.2); }
+  .featured-cover {
+    height: 118px;
+    background: linear-gradient(135deg, #f9a8d4, #c084fc, #93c5fd);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.92);
+  }
+  .featured-body { padding: 10px 12px; }
+  .featured-title { font-size: 13px; font-weight: 700; color: #3b2f63; line-height: 1.45; }
+  .featured-desc { font-size: 10.5px; color: #8e7cb8; margin-top: 4px; line-height: 1.55; }
+  .featured-meta { display: flex; gap: 10px; margin-top: 8px; font-size: 9.5px; color: #9583bd; }
+  .featured-meta span { display: flex; align-items: center; gap: 3px; }
+
+  .article-list { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+  .article-item {
+    display: flex; gap: 9px; padding: 7px; border-radius: 12px;
+    background: rgba(255,255,255,0.16); cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.28);
+    transition: all .2s;
+  }
+  .article-item:hover { background: rgba(255,255,255,0.3); }
+  .article-thumb {
+    width: 48px; height: 42px; border-radius: 9px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.95);
+  }
+  .t1 { background: linear-gradient(135deg, #93c5fd, #c084fc); }
+  .t2 { background: linear-gradient(135deg, #f9a8d4, #fcd34d); }
+  .t3 { background: linear-gradient(135deg, #86efac, #93c5fd); }
+  .article-info { flex: 1; min-width: 0; }
+  .article-title { font-size: 11.5px; font-weight: 600; color: #463a6b; line-height: 1.35; }
+  .article-meta { display: flex; gap: 8px; font-size: 9.5px; color: #9583bd; margin-top: 4px; }
+  .article-meta span { display: flex; align-items: center; gap: 2px; }
+
+  /* ============ 底部音乐条（参考图：横跨主内容区的长条） ============ */
+  .player {
+    position: fixed; bottom: 10px;
+    left: 270px; right: 20px;
+    padding: 5px 16px;
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 13px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(26px) saturate(150%); -webkit-backdrop-filter: blur(26px) saturate(150%);
+    border: 1px solid rgba(255,255,255,0.36);
+    box-shadow: 0 8px 28px rgba(180, 160, 220, 0.14);
+    z-index: 10;
+  }
+  .player-cover {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #c084fc, #f9a8d4);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; flex-shrink: 0;
+  }
+  .player-info { min-width: 112px; flex-shrink: 0; }
+  .player-title { font-size: 11.5px; font-weight: 600; color: #463a6b; }
+  .player-artist { font-size: 9px; color: #8e7cb8; margin-top: 1px; }
+  .player-ctrl { display: flex; align-items: center; gap: 13px; color: #7f6bab; flex-shrink: 0; }
+  .player-btn { cursor: pointer; display: flex; transition: color .15s; }
+  .player-btn:hover { color: #8a6ec8; }
+  .player-play {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #c084fc, #f9a8d4);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(192, 132, 252, 0.32); cursor: pointer;
+  }
+  .player-progress { flex: 1; height: 2.5px; border-radius: 2px; background: rgba(192, 132, 252, 0.2); position: relative; cursor: pointer; min-width: 80px; }
+  .player-progress::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 35%; background: linear-gradient(90deg, #c084fc, #f9a8d4); border-radius: 2px; }
+  .player-time { font-size: 9px; color: #8e7cb8; white-space: nowrap; flex-shrink: 0; }
+
+  /* 元信息 / 小标题里的图标再加深一档 */
+  .featured-meta svg, .article-meta svg, .panel-more svg, .tags-more svg, .tags-title svg { color: #6b5996; }
+  .player-extra { display: flex; align-items: center; gap: 9px; color: #7f6bab; flex-shrink: 0; }
+  .volume-bar { width: 58px; height: 2.5px; border-radius: 2px; background: rgba(192, 132, 252, 0.2); position: relative; }
+  .volume-bar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 62%; background: linear-gradient(90deg, #c084fc, #f9a8d4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="stars">
+  <div class="star" style="top:10%;left:25%"></div>
+  <div class="star" style="top:20%;left:60%;animation-delay:.5s"></div>
+  <div class="star" style="top:15%;left:80%;animation-delay:1s"></div>
+  <div class="star" style="top:35%;left:45%;animation-delay:1.5s"></div>
+  <div class="star" style="top:5%;left:50%;animation-delay:2s"></div>
+  <div class="star" style="top:25%;left:15%;animation-delay:.8s"></div>
+  <div class="star" style="top:40%;left:75%;animation-delay:1.2s"></div>
+  <div class="cloud" style="top:15%;left:10%;width:200px;height:80px"></div>
+  <div class="cloud" style="top:60%;left:70%;width:250px;height:100px"></div>
+</div>
+
+<div class="app">
+
+  <!-- ===== 左侧导航 ===== -->
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.2 6.1L20.5 11l-6.3 1.9L12 19l-2.2-6.1L3.5 11l6.3-1.9L12 3z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">NovaBlog</div>
+        <div class="brand-sub">Explore · Create · Share</div>
+      </div>
+      <div class="brand-collapse">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M13 17l-5-5 5-5M19 17l-5-5 5-5"/></svg>
+      </div>
+    </div>
+
+    <div class="avatar-block">
+      <div class="avatar-wrap">
+        <div class="avatar">N</div>
+        <div class="online-dot"></div>
+      </div>
+      <div class="avatar-name">Nova</div>
+      <div class="avatar-sub">Developer · Writer · Dreamer</div>
+      <div class="social-row">
+        <div class="social-btn">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 00-.9-2.6c3.1-.4 6.4-1.5 6.4-7A5.4 5.4 0 0020 4.8 5.1 5.1 0 0019.9 1S18.7.7 16 2.5a13.4 13.4 0 00-7 0C6.3.7 5.1 1 5.1 1A5.1 5.1 0 005 4.8 5.4 5.4 0 003.5 8.6c0 5.4 3.3 6.6 6.4 7a3.4 3.4 0 00-.9 2.6V22"/></svg>
+        </div>
+        <div class="social-btn">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 6 10-6"/></svg>
+        </div>
+        <div class="social-btn">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-menu">
+      <div class="nav-item active">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V21a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1V9.5z"/></svg>
+        <span>首页</span><span class="nav-count">42</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
+        <span>全部文章</span><span class="nav-count">42</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <span>技术随笔</span><span class="nav-count">15</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M11 20A7 7 0 014 13c0-5 4-9 9-9s9 4 9 9a7 7 0 01-7 7"/><path d="M11 20V9"/></svg>
+        <span>生活记录</span><span class="nav-count">8</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>旅行摄影</span><span class="nav-count">7</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="13" r="2.5"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="6.5" cy="14.5" r="2.5"/><path d="M12 22a9 9 0 110-18"/></svg>
+        <span>设计灵感</span><span class="nav-count">6</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        <span>项目笔记</span><span class="nav-count">6</span>
+      </div>
+      <div class="nav-item">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0114 0v1"/></svg>
+        <span>关于我</span>
+      </div>
+    </div>
+
+    <div class="tags-block">
+      <div class="tags-title">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z"/><circle cx="7" cy="7" r="1"/></svg>
+        标签云
+        <span class="tags-more">
+          查看全部
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </div>
+      <div class="tag-cloud">
+        <span class="tag">JavaScript</span>
+        <span class="tag">Vue</span>
+        <span class="tag">React</span>
+        <span class="tag">AI</span>
+        <span class="tag">摄影</span>
+        <span class="tag">生活</span>
+        <span class="tag">设计</span>
+        <span class="tag">思考</span>
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <svg class="ic ic-sm" viewBox="0 0 24 24" style="fill:#f7b8d4;stroke:#f7b8d4"><path d="M20.8 5.6a5 5 0 00-7.1 0L12 7.3l-1.8-1.7a5 5 0 10-7 7.1l8.8 8.8 8.8-8.8a5 5 0 000-7.1z"/></svg>
+      <div class="cat-float">
+        <svg class="ic-lg" viewBox="0 0 24 24"><path d="M4 9l1.5-4L9 6.5M20 9l-1.5-4L15 6.5"/><path d="M4 9c0 6 3.6 11 8 11s8-5 8-11"/><circle cx="9.5" cy="11" r=".8"/><circle cx="14.5" cy="11" r=".8"/><path d="M12 14v1.5"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== 顶栏（无外层卡片，控件各自悬浮） ===== -->
+  <div class="topbar">
+    <div class="search-bar">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" placeholder="搜索文章、标签..." />
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+      </div>
+      <div class="icon-btn">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>
+      </div>
+      <div class="follow-btn">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 3l2.2 6.1L20.5 11l-6.3 1.9L12 19l-2.2-6.1L3.5 11l6.3-1.9L12 3z"/></svg>
+        Follow Me
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 中央：螺旋区 ===== -->
+  <main class="center">
+    <div class="spiral-area glass">
+      <div class="spiral-bg"></div>
+      <div class="orbit" style="width:400px;height:400px"></div>
+      <div class="orbit" style="width:560px;height:560px"></div>
+      <div class="orbit" style="width:720px;height:720px"></div>
+
+      <div class="spiral-card glass card-tech">
+        <div class="card-icon">
+          <svg class="ic-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+        </div>
+        <h3>技术</h3>
+        <p>15 posts</p>
+      </div>
+      <div class="spiral-card glass card-life">
+        <div class="card-icon">
+          <svg class="ic-lg" viewBox="0 0 24 24"><path d="M12 21V9"/><path d="M12 9C12 5 9 3 5 3c0 4 3 6 7 6z"/><path d="M12 12c0-3 2.5-5 6-5 0 3-2.5 5-6 5z"/></svg>
+        </div>
+        <h3>生活</h3>
+        <p>8 posts</p>
+      </div>
+      <div class="spiral-card glass card-travel">
+        <div class="card-icon">
+          <svg class="ic-lg" viewBox="0 0 24 24"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <h3>旅行</h3>
+        <p>7 posts</p>
+      </div>
+      <div class="spiral-card glass card-design">
+        <div class="card-icon">
+          <svg class="ic-lg" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="13" r="2.5"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="6.5" cy="14.5" r="2.5"/><path d="M12 22a9 9 0 110-18"/></svg>
+        </div>
+        <h3>设计</h3>
+        <p>6 posts</p>
+      </div>
+      <div class="spiral-card glass card-project">
+        <div class="card-icon">
+          <svg class="ic-lg" viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>
+        </div>
+        <h3>项目</h3>
+        <p>6 posts</p>
+      </div>
+
+      <div class="explore-btn">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 3l2.2 6.1L20.5 11l-6.3 1.9L12 19l-2.2-6.1L3.5 11l6.3-1.9L12 3z"/></svg>
+        探索更多
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== 右侧文章面板 ===== -->
+  <aside class="panel glass">
+    <div class="panel-header">
+      <div class="panel-title">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 3l2.2 6.1L20.5 11l-6.3 1.9L12 19l-2.2-6.1L3.5 11l6.3-1.9L12 3z"/></svg>
+        精选文章
+      </div>
+      <div class="panel-more">
+        View all
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="featured">
+      <div class="featured-cover">
+        <svg class="ic-xl" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+      </div>
+      <div class="featured-body">
+        <div class="featured-title">在樱花与星空之间，寻找生活的意义</div>
+        <div class="featured-desc">有时候，停下脚步，才能看见更远的风景。</div>
+        <div class="featured-meta">
+          <span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+            Mar 28, 2025
+          </span>
+          <span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            2.8k
+          </span>
+          <span>
+            <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            36
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-list">
+      <div class="article-item">
+        <div class="article-thumb t1">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 6-9 12-9 12S3 16 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div class="article-info">
+          <div class="article-title">一场说走就走的列车之旅</div>
+          <div class="article-meta">
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+              Mar 20
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              1.9k
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              24
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="article-item">
+        <div class="article-thumb t2">
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+        </div>
+        <div class="article-info">
+          <div class="article-title">热气球下的浪漫时光</div>
+          <div class="article-meta">
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+              Mar 15
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              1.2k
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              18
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="article-item">
+        <div class="article-thumb t3">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        </div>
+        <div class="article-info">
+          <div class="article-title">如何打造一个高性能的个人博客</div>
+          <div class="article-meta">
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+              Mar 10
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M2 12S6 5 12 5s10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              1.6k
+            </span>
+            <span>
+              <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+              32
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ===== 底部音乐播放器 ===== -->
+<div class="player glass">
+  <div class="player-cover">
+    <svg class="ic-sm" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+  </div>
+  <div class="player-info">
+    <div class="player-title">星空下的你</div>
+    <div class="player-artist">Ludovico Einaudi</div>
+  </div>
+  <div class="player-ctrl">
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+    </div>
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M19 20L9 12l10-8v16zM5 19V5"/></svg>
+    </div>
+    <div class="player-play">
+      <svg class="ic ic-sm" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M6 4l14 8-14 8V4z"/></svg>
+    </div>
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>
+    </div>
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+    </div>
+  </div>
+  <div class="player-progress"></div>
+  <div class="player-time">01:23 / 04:32</div>
+  <div class="player-extra">
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M16 9a4 4 0 010 6"/></svg>
+    </div>
+    <div class="volume-bar"></div>
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10"/><path d="M18 8v8M20 10v4"/></svg>
+    </div>
+    <div class="player-btn">
+      <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M4 14v6M8 9v11M12 4v16M16 8v12M20 11v9"/></svg>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

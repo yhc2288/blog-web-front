@@ -1,7 +1,20 @@
-import axios from 'axios'
+import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
 import { getToken, removeToken } from '@/utils/auth'
 import router from '@/router'
 import { ElMessage } from 'element-plus'
+
+// 覆盖 axios 类型：拦截器已经把 AxiosResponse 拆成 data 返回
+declare module 'axios' {
+  interface AxiosInstance {
+    request<T = any>(config: AxiosRequestConfig): Promise<T>
+    get<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>
+    delete<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>
+    head<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>
+    post<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T>
+    put<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T>
+    patch<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T>
+  }
+}
 
 const request = axios.create({
   baseURL: '/api', // Vite dev server 代理 /api → http://localhost:8082
