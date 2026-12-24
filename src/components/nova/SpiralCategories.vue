@@ -1,5 +1,5 @@
 <template>
-  <div class="nova-spiral nova-glass">
+  <div class="nova-spiral">
     <div class="nova-spiral-bg"></div>
     <div class="nova-orbit o1"></div>
     <div class="nova-orbit o2"></div>
