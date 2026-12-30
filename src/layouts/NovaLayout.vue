@@ -19,6 +19,7 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import '@/styles/nova.css'
+import '@/styles/guest.css'
 import NovaBackground from '@/components/nova/NovaBackground.vue'
 import NovaSidebar from '@/components/nova/NovaSidebar.vue'
 import NovaTopbar from '@/components/nova/NovaTopbar.vue'
