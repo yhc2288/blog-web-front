@@ -103,8 +103,8 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { pageLogs } from '@/api/log'
-import type { OperateLog } from '@/api/types'
+import { pageLogs } from '@/api/logs'
+import type { OperateLog } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)

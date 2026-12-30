@@ -83,12 +83,12 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { auditComment, deleteComment, pageComments } from '@/api/comment'
-import type { CommentItem } from '@/api/types'
+import { auditComment, deleteComment, pageComments } from '@/api/comments'
+import type { Comment } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)
-const list = ref<CommentItem[]>([])
+const list = ref<Comment[]>([])
 const total = ref(0)
 
 const query = reactive({
@@ -134,7 +134,7 @@ function handleSizeChange() {
   fetchList()
 }
 
-async function handleAudit(row: CommentItem, status: number) {
+async function handleAudit(row: Comment, status: number) {
   try {
     await auditComment({ id: row.id, status })
     ElMessage.success(status === 1 ? '评论已通过' : '评论已拒绝')
@@ -144,7 +144,7 @@ async function handleAudit(row: CommentItem, status: number) {
   }
 }
 
-async function handleDelete(row: CommentItem) {
+async function handleDelete(row: Comment) {
   try {
     await ElMessageBox.confirm('确定删除这条评论吗？删除后不可恢复。', '删除评论', {
       type: 'warning',

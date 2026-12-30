@@ -79,8 +79,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { createTag, deleteTag, listTags, updateTag } from '@/api/tag'
-import type { Tag } from '@/api/types'
+import { createTag, deleteTag, listTags, updateTag } from '@/api/tags'
+import type { Tag } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)

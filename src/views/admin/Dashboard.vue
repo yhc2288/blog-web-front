@@ -88,15 +88,15 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Bell, ChatDotRound, CircleCheck, Document } from '@element-plus/icons-vue'
-import { pageAdminArticles } from '@/api/article'
-import { pageComments } from '@/api/comment'
-import type { Article, CommentItem } from '@/api/types'
+import { pageAdminArticles } from '@/api/articles'
+import { pageComments } from '@/api/comments'
+import type { Article, Comment } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const router = useRouter()
 const loading = ref(false)
 const recentArticles = ref<Article[]>([])
-const pendingComments = ref<CommentItem[]>([])
+const pendingComments = ref<Comment[]>([])
 
 const stats = reactive({
   totalArticles: 0,

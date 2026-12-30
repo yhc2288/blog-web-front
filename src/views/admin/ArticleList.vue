@@ -114,9 +114,9 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { deleteArticles, pageAdminArticles, updateArticle } from '@/api/article'
-import { listCategories } from '@/api/category'
-import type { Article, Category } from '@/api/types'
+import { deleteArticles, pageAdminArticles, updateArticle } from '@/api/articles'
+import { listCategories } from '@/api/categories'
+import type { Article, Category } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const router = useRouter()

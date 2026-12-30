@@ -1,5 +1,5 @@
 import request from './request'
-import type { UserProfile } from './types'
+import type { UserProfile } from '@/types/blog'
 
 /** 获取当前登录用户资料，GET /user/profile */
 export function getProfile() {

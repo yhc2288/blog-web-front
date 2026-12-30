@@ -1,14 +1,23 @@
-/** 与后端 blog-pojo 对齐的游客端类型定义 */
+/** 与后端 blog-pojo 对齐的类型定义，admin 与游客端统一引用本文件 */
+
+export interface PageResult<T> {
+  total: number
+  rows: T[]
+}
 
 export interface Tag {
   id: number
   name: string
+  createTime?: string
+  updateTime?: string
 }
 
 export interface Category {
   id: number
   name: string
   description?: string
+  createTime?: string
+  updateTime?: string
 }
 
 export interface Article {
@@ -19,7 +28,7 @@ export interface Article {
   content?: string
   categoryId: number
   categoryName?: string
-  status?: number
+  status?: number // 0 草稿 1 已发布
   viewCount?: number
   likeCount?: number
   createTime: string
@@ -29,9 +38,15 @@ export interface Article {
   liked?: boolean
 }
 
-export interface PageResult<T> {
-  total: number
-  rows: T[]
+export interface ArticleQuery {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  categoryId?: number
+  tagId?: number
+  status?: number
+  begin?: string
+  end?: string
 }
 
 export interface ArchiveItem {
@@ -46,27 +61,58 @@ export interface ArticleNavigation {
   related: Article[]
 }
 
-export interface Comment {
-  id: number
-  articleId: number
-  nickname: string
-  email?: string
-  content: string
-  status?: number
-  createTime: string
-}
-
-export interface ArticleQuery {
-  page?: number
-  pageSize?: number
-  keyword?: string
-  categoryId?: number
-  tagId?: number
-  begin?: string
-  end?: string
-}
-
 export interface LikeResult {
   likeCount: number
   liked: boolean
+}
+
+export interface Comment {
+  id: number
+  articleId: number
+  articleTitle?: string
+  nickname: string
+  email?: string
+  content: string
+  status: number // 0 待审核 1 已通过 2 已拒绝
+  createTime: string
+}
+
+export interface CommentQuery {
+  page?: number
+  pageSize?: number
+  articleId?: number
+  status?: number
+  nickname?: string
+}
+
+export interface OperateLog {
+  id: number
+  operateUserId?: number
+  operateUserName?: string
+  operateTime?: string
+  className?: string
+  methodName?: string
+  methodParams?: string
+  returnValue?: string
+  costTime?: number
+}
+
+export interface LogQuery {
+  page?: number
+  pageSize?: number
+  operateUserId?: number
+  operateTime?: string
+  className?: string
+  methodName?: string
+}
+
+export interface UserProfile {
+  id?: number
+  username?: string
+  nickname?: string
+  avatar?: string
+  bio?: string
+  skills?: string
+  createTime?: string
+  updateTime?: string
 }

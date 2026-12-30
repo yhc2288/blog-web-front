@@ -92,10 +92,10 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus'
-import { getProfile, updateProfile } from '@/api/user'
-import { uploadFile } from '@/api/upload'
+import { getProfile, updateProfile } from '@/api/users'
+import { uploadFile } from '@/api/uploads'
 import { useUserStore } from '@/stores/user'
-import type { UserProfile } from '@/api/types'
+import type { UserProfile } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const userStore = useUserStore()

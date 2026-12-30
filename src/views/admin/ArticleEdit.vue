@@ -102,11 +102,11 @@ import { ElMessage } from 'element-plus'
 import type { FormInstance, FormRules, UploadRequestOptions } from 'element-plus'
 import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import { createArticle, getAdminArticle, updateArticle } from '@/api/article'
-import { listCategories } from '@/api/category'
-import { listTags } from '@/api/tag'
-import { uploadFile } from '@/api/upload'
-import type { Category, Tag } from '@/api/types'
+import { createArticle, getAdminArticle, updateArticle } from '@/api/articles'
+import { listCategories } from '@/api/categories'
+import { listTags } from '@/api/tags'
+import { uploadFile } from '@/api/uploads'
+import type { Category, Tag } from '@/types/blog'
 
 const route = useRoute()
 const router = useRouter()

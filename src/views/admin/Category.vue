@@ -81,8 +81,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
-import { createCategory, deleteCategory, listCategories, updateCategory } from '@/api/category'
-import type { Category } from '@/api/types'
+import { createCategory, deleteCategory, listCategories, updateCategory } from '@/api/categories'
+import type { Category } from '@/types/blog'
 import { formatDateTime } from '@/utils/format'
 
 const loading = ref(false)
