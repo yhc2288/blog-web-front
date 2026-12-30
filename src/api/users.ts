@@ -1,5 +1,10 @@
 import request from './request'
-import type { UserProfile } from '@/types/blog'
+import type { LoginResult, UserProfile } from '@/types/blog'
+
+/** 登录，POST /login，data 为 { token } */
+export function login(payload: { username: string; password: string }) {
+  return request.post<LoginResult>('/login', payload)
+}
 
 /** 获取当前登录用户资料，GET /user/profile */
 export function getProfile() {

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import request from '@/api/request'
+import { getProfile, login as loginApi } from '@/api/users'
 import { getToken, setToken, removeToken, getUser, setUser, removeUser } from '@/utils/auth'
 
 export const useUserStore = defineStore('user', () => {
@@ -9,14 +9,14 @@ export const useUserStore = defineStore('user', () => {
   const isLoggedIn = ref<boolean>(!!token.value)
 
   async function login(username: string, password: string) {
-    const data = await request.post('/login', { username, password })
+    const data = await loginApi({ username, password })
     token.value = data.token
     isLoggedIn.value = true
     setToken(data.token)
 
     // 登录后顺便拉一下用户资料存起来
     try {
-      const profile = await request.get('/user/profile')
+      const profile = await getProfile()
       userInfo.value = profile
       setUser(profile)
     } catch {
@@ -34,7 +34,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   async function fetchProfile() {
-    const profile = await request.get('/user/profile')
+    const profile = await getProfile()
     userInfo.value = profile
     setUser(profile)
     return profile

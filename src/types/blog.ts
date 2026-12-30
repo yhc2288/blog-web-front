@@ -116,3 +116,7 @@ export interface UserProfile {
   createTime?: string
   updateTime?: string
 }
+
+export interface LoginResult {
+  token: string
+}
