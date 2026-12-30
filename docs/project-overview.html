@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NovaBlog 前端项目说明 · 目录结构 / 模块 / 运行方式</title>
+<style>
+  :root {
+    --ink: #1f2430;
+    --ink-2: #4a5468;
+    --ink-3: #7b8499;
+    --line: #e6e9f0;
+    --bg: #f7f8fb;
+    --card: #ffffff;
+    --brand: #6b5dd3;
+    --brand-2: #d96a9a;
+    --brand-soft: #f2effc;
+    --code-bg: #1d2230;
+    --code-ink: #dfe5f2;
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ---------- 顶部 ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 64px 24px 56px;
+    background:
+      radial-gradient(760px 340px at 12% 0%, rgba(255, 214, 180, 0.55), transparent 65%),
+      radial-gradient(720px 380px at 88% 4%, rgba(158, 146, 235, 0.5), transparent 66%),
+      linear-gradient(120deg, #f6cdb2 0%, #e9b3c6 44%, #b8a2dc 74%, #8d83d4 100%);
+    color: #2a2338;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.55) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(4px);
+  }
+
+  h1 {
+    margin: 18px 0 10px;
+    font-size: clamp(30px, 4.4vw, 44px);
+    line-height: 1.22;
+    letter-spacing: -0.5px;
+  }
+
+  .hero p.lead {
+    margin: 0;
+    max-width: 720px;
+    font-size: 16px;
+    color: #3d3552;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .chip {
+    padding: 6px 12px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #43395c;
+  }
+
+  /* ---------- 布局 ---------- */
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 24px 72px;
+    display: grid;
+    grid-template-columns: 196px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+
+  .toc {
+    position: sticky;
+    top: 24px;
+    font-size: 13.5px;
+  }
+
+  .toc-title {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1px;
+    border-left: 2px solid var(--line);
+  }
+
+  .toc a {
+    display: block;
+    padding: 5px 0 5px 14px;
+    margin-left: -2px;
+    border-left: 2px solid transparent;
+    color: var(--ink-2);
+  }
+
+  .toc a:hover {
+    color: var(--brand);
+    border-left-color: var(--brand);
+    text-decoration: none;
+  }
+
+  main { min-width: 0; }
+
+  section + section { margin-top: 44px; }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2 .num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+  }
+
+  h3 {
+    margin: 26px 0 10px;
+    font-size: 16px;
+  }
+
+  p { margin: 0 0 12px; color: var(--ink-2); }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+  }
+
+  .card > :last-child { margin-bottom: 0; }
+
+  ul.plain { margin: 0 0 12px; padding-left: 20px; color: var(--ink-2); }
+  ul.plain li { margin: 4px 0; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12.8px;
+    background: #f0f2f7;
+    border: 1px solid #e4e7ef;
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: #403a63;
+    word-break: break-word;
+  }
+
+  pre {
+    margin: 0 0 14px;
+    padding: 16px 18px;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.8px;
+    line-height: 1.7;
+  }
+
+  pre code {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* ---------- 目录树 ---------- */
+  pre.tree {
+    background: #fbfcfe;
+    color: #2f3547;
+    border: 1px solid var(--line);
+    font-size: 12.6px;
+    line-height: 1.85;
+  }
+
+  .tree .dir { color: #5b4ec7; font-weight: 600; }
+  .tree .cmt { color: #8a93a6; }
+  .tree .hot { color: #b8497b; font-weight: 600; }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap { overflow-x: auto; margin: 0 0 14px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.6px;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  th {
+    background: #fafbfe;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+
+  td.path { font-family: var(--mono); font-size: 12.6px; color: #403a63; white-space: nowrap; }
+  td.path.wrap { white-space: normal; }
+
+  /* ---------- 提示条 ---------- */
+  .note {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13.6px;
+    margin: 14px 0;
+    border: 1px solid;
+  }
+
+  .note .tag {
+    flex: none;
+    font-weight: 700;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    padding-top: 2px;
+  }
+
+  .note.info { background: #f1f4fe; border-color: #dfe5fb; color: #3a4463; }
+  .note.info .tag { color: #4b5bd0; }
+
+  .note.warn { background: #fdf6ec; border-color: #f6e4c6; color: #6a5333; }
+  .note.warn .tag { color: #b4761c; }
+
+  .note p { margin: 0; color: inherit; }
+  .note a { color: inherit; text-decoration: underline; }
+
+  /* ---------- 两栏小卡 ---------- */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .entry {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    background: #fdfdff;
+  }
+
+  .entry h3 { margin: 0 0 8px; font-size: 15px; }
+  .entry p { margin: 0 0 8px; font-size: 13.6px; }
+  .entry p:last-child { margin-bottom: 0; }
+
+  .entry .meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  /* ---------- 步骤 ---------- */
+  .steps {
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps > li {
+    position: relative;
+    padding: 0 0 22px 40px;
+    border-left: 2px solid var(--line);
+    margin-left: 12px;
+  }
+
+  .steps > li:last-child { border-left-color: transparent; padding-bottom: 0; }
+
+  .steps > li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: -13px;
+    top: -2px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+  }
+
+  .steps h3 { margin: 0 0 6px; font-size: 15px; }
+  .steps p { margin: 0 0 8px; font-size: 13.8px; }
+
+  .kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: #fff;
+    border: 1px solid #dfe3ec;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 6px;
+  }
+
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+
+  footer hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 0 0 18px;
+  }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+    .toc { position: static; }
+    .toc ol { display: flex; flex-wrap: wrap; gap: 4px 0; border-left: 0; }
+    .toc a { padding: 4px 12px 4px 0; border-left: 0; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .hero { padding: 46px 20px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">blog_system_front · 前端项目说明</span>
+    <h1>NovaBlog：一个双入口的博客前端</h1>
+    <p class="lead">
+      同一份代码里装着两个应用：面向读者的「Nova 主题站点」和基于 Element Plus 的「后台管理端」。
+      这一页讲清目录结构、主要模块的职责，以及本地怎么把它跑起来。
+    </p>
+    <div class="chips">
+      <span class="chip">Vue 3.5 &lt;script setup&gt;</span>
+      <span class="chip">TypeScript 6</span>
+      <span class="chip">Vite 8</span>
+      <span class="chip">Vue Router 4</span>
+      <span class="chip">Pinia</span>
+      <span class="chip">Element Plus</span>
+      <span class="chip">Tailwind CSS 3</span>
+      <span class="chip">three.js</span>
+      <span class="chip">axios</span>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="toc">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#overview">项目概览</a></li>
+      <li><a href="#structure">目录结构</a></li>
+      <li><a href="#entries">双入口与路由</a></li>
+      <li><a href="#modules">主要模块</a></li>
+      <li><a href="#dataflow">请求链路与鉴权</a></li>
+      <li><a href="#run">怎么跑起来</a></li>
+      <li><a href="#status">当前完成度</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- 1 -->
+    <section id="overview">
+      <h2><span class="num">01</span>项目概览</h2>
+      <div class="card">
+        <p>
+          <code>blog_system_front</code> 是一个前后端分离博客系统的<strong>前端部分</strong>，纯 Vite 工程，没有使用 SSR / Nuxt。
+          构建时由 <code>vite.config.ts</code> 指定两个 HTML 入口，因此一次 <code>npm run build</code> 会同时产出游客站和后台。
+        </p>
+        <ul class="plain">
+          <li><strong>游客端</strong>：<code>index.html</code> → <code>src/main.ts</code>，Nova 主题外壳，含 three.js 3D 环绕轨道分类与精选侧栏。</li>
+          <li><strong>管理端</strong>：<code>admin.html</code> → <code>src/admin-main.ts</code>，Element Plus 后台，登录后管理文章 / 分类 / 标签 / 评论 / 日志。</li>
+          <li><strong>后端</strong>：不在本仓库，默认运行在 <code>http://localhost:8082</code>，由 Vite dev server 代理 <code>/api</code>。</li>
+        </ul>
+        <div class="note info">
+          <span class="tag">要点</span>
+          <p>两个入口共享同一套 <code>src/</code>（别名 <code>@</code> → <code>src</code>），但各自独立的 <code>createApp</code>、路由与布局，互不引入对方的样式和插件。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="structure">
+      <h2><span class="num">02</span>目录结构</h2>
+      <p>只列出手写源码与关键配置，<code>node_modules</code>、<code>dist</code> 等生成物从略。</p>
+
+      <pre class="tree"><code>blog_system_front/
+├─ index.html                  <span class="cmt"># 游客端入口，挂载 #app</span>
+├─ admin.html                  <span class="cmt"># 管理端入口，挂载 #admin-app</span>
+├─ preview-orbit.html          <span class="cmt"># 首页轨道动效的静态设计稿预览，不参与构建</span>
+├─ vite.config.ts              <span class="cmt"># 多入口 + @ 别名 + /api 代理到 8082</span>
+├─ tailwind.config.js          <span class="cmt"># 扫描两个 html 与 src/**/*</span>
+├─ postcss.config.js           <span class="cmt"># Tailwind + autoprefixer</span>
+├─ tsconfig.json / .app / .node
+├─ package.json                <span class="cmt"># dev / build / preview 三个脚本</span>
+├─ public/                     <span class="cmt"># 静态资源：bg.jpg、bg.png、favicon.svg、icons.svg</span>
+├─ dist/                       <span class="cmt"># 本地构建产物（.gitignore 已忽略）</span>
+└─ <span class="dir">src/</span>
+   ├─ main.ts                  <span class="cmt"># 游客端启动：Pinia + 游客路由</span>
+   ├─ admin-main.ts            <span class="cmt"># 管理端启动：Element Plus + 全量图标 + 中文语言包</span>
+   ├─ App.vue                  <span class="cmt"># 游客端根组件（仅 &lt;router-view /&gt;）</span>
+   ├─ style.css                <span class="cmt"># 全局样式，含 @tailwind 三条指令</span>
+   ├─ <span class="dir">admin/App.vue</span>            <span class="cmt"># 管理端根组件</span>
+   ├─ <span class="dir">styles/nova.css</span>          <span class="cmt"># Nova 主题样式（约 450 行，游客端专用）</span>
+   ├─ <span class="dir">router/</span>
+   │  ├─ index.ts              <span class="cmt"># 游客路由：history 模式，嵌套在 NovaLayout 下</span>
+   │  └─ admin.ts              <span class="cmt"># 后台路由：hash 模式，登录守卫 + 标题</span>
+   ├─ <span class="dir">layouts/</span>
+   │  ├─ NovaLayout.vue        <span class="cmt"># 游客端外壳：星空背景 / 侧栏 / 顶栏 / 音乐条 / 右侧面板</span>
+   │  └─ AdminLayout.vue       <span class="cmt"># 后台外壳：el-container + el-menu + 顶栏用户菜单</span>
+   ├─ <span class="dir">components/nova/</span>        <span class="cmt"># 首页与外壳组件</span>
+   │  ├─ NovaBackground.vue    <span class="cmt"># 纯 CSS 星星与云朵背景</span>
+   │  ├─ NovaSidebar.vue       <span class="cmt"># 品牌区、头像、导航、标签云（数据暂为常量）</span>
+   │  ├─ NovaTopbar.vue        <span class="cmt"># 顶部搜索与工具栏</span>
+   │  ├─ MusicPlayer.vue       <span class="cmt"># 底部播放条（仅交互状态，无音频源）</span>
+   │  ├─ SpiralCategories.vue  <span class="cmt"># 首页主体：3D 分类 + “探索更多”入口</span>
+   │  ├─ SpiralScene.vue       <span class="cmt"># three.js 场景：倾斜龙卷风漏斗、近大远小、卡片侧转 / 悬停转正、点击聚焦</span>
+   │  ├─ FeaturedPanel.vue     <span class="cmt"># 右侧精选面板，标题与列表随分类切换</span>
+   │  └─ categoryState.ts      <span class="cmt"># 悬停/选中分类的共享响应式状态</span>
+   ├─ <span class="dir">api/request.ts</span>          <span class="cmt"># axios 实例、token 注入、统一响应拆包</span>
+   ├─ <span class="dir">stores/user.ts</span>           <span class="cmt"># Pinia 用户 store：登录 / 登出 / 拉资料</span>
+   ├─ <span class="dir">utils/auth.ts</span>            <span class="cmt"># localStorage 读写 token 与 user</span>
+   ├─ <span class="dir">views/guest/</span>            <span class="cmt"># 8 个游客页面</span>
+   │  ├─ Home.vue              <span class="cmt"># 首页：渲染 SpiralCategories</span>
+   │  ├─ ArticleList / ArticleDetail / Archive
+   │  ├─ Category / Tag / Search / About
+   └─ <span class="dir">views/admin/</span>            <span class="cmt"># 9 个后台页面</span>
+      ├─ Login.vue             <span class="cmt"># 唯一完整接通接口的页面</span>
+      ├─ Dashboard / ArticleList / ArticleEdit
+      ├─ Category / Tag / Comment / Log / Profile</code></pre>
+
+      <div class="note info">
+        <span class="tag">说明</span>
+        <p><code>preview-orbit.html</code> 是首页 3D 轨道的视觉稿（纯 HTML + CSS，1440×810 等比缩放），用来单独调样式，不进入 Vite 构建入口。</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="entries">
+      <h2><span class="num">03</span>双入口与路由</h2>
+      <div class="grid-2">
+        <div class="entry">
+          <h3>游客端 <span class="meta">index.html</span></h3>
+          <p>启动文件 <code>src/main.ts</code>：创建应用、装 Pinia、装 <code>@/router</code>，挂载到 <code>#app</code>。</p>
+          <p>路由使用 <code>createWebHistory</code>，<code>/</code> 对应 <code>NovaLayout</code>，其余页面作为它的子路由（<code>meta.wide</code> 控制主区是否加宽）。</p>
+          <p class="meta">/ · /articles · /articles/:id · /archive · /tags/:tagId · /categories/:catId · /search · /about</p>
+        </div>
+        <div class="entry">
+          <h3>管理端 <span class="meta">admin.html</span></h3>
+          <p>启动文件 <code>src/admin-main.ts</code>：额外注册 Element Plus（中文语言包）与全部图标组件，挂载到 <code>#admin-app</code>。</p>
+          <p>路由使用 <code>createWebHashHistory</code>，<code>beforeEach</code> 读 localStorage 中的 token，未登录一律跳到 <code>/login</code>，默认重定向到 <code>/dashboard</code>。</p>
+          <p class="meta">/login · /dashboard · /articles · /articles/new · /articles/edit/:id · /categories · /tags · /comments · /logs · /profile</p>
+        </div>
+      </div>
+
+      <h3>为什么后台用 hash 模式</h3>
+      <p>
+        构建产物放在同一个静态目录下，后台入口是 <code>/admin.html</code>。若用 history 模式，刷新 <code>/admin.html#/xxx</code> 之外的深层路径需要服务端 rewrite 配合；
+        hash 模式把路由全部放在 <code>#</code> 之后，静态托管即可直接访问。
+      </p>
+
+      <div class="note warn">
+        <span class="tag">注意</span>
+        <p><code>api/request.ts</code> 引用的是游客端路由 <code>@/router</code>（history 模式）。后台页面里若出现 HTTP 层 401，拦截器会对游客路由做 <code>router.push('/login')</code>；业务层 401（<code>code === 401</code>）则走 <code>window.location</code> 直接跳 <code>/admin.html#/login</code>。改鉴权逻辑时两处都要一起看。</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="modules">
+      <h2><span class="num">04</span>主要模块</h2>
+
+      <h3>基础设施</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>文件</th><th>职责</th><th>关键点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="path">src/api/request.ts</td>
+              <td>全局 HTTP 客户端</td>
+              <td><code>baseURL: '/api'</code>、15s 超时；请求头写 <code>token</code>；响应统一拆包 <code>{ code, data, msg }</code></td>
+            </tr>
+            <tr>
+              <td class="path">src/utils/auth.ts</td>
+              <td>登录态持久化</td>
+              <td>localStorage 键：<code>blog_token</code>、<code>blog_user</code></td>
+            </tr>
+            <tr>
+              <td class="path">src/stores/user.ts</td>
+              <td>用户状态（Pinia）</td>
+              <td><code>login()</code> 拿 token 后补拉 <code>/user/profile</code>；<code>logout()</code> 清空 token 与资料</td>
+            </tr>
+            <tr>
+              <td class="path">src/style.css</td>
+              <td>全局样式</td>
+              <td>Tailwind 指令 + 全局基础样式，两端共用</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>游客端外壳与首页动效</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="path">NovaLayout.vue</td><td>四块拼装：<code>NovaBackground</code>、<code>NovaSidebar</code>、<code>NovaTopbar</code>、主路由出口；再挂命名视图 <code>panel</code>（首页右侧精选）和 <code>MusicPlayer</code>。通过 <code>provide('activeCategory')</code> 下发当前悬停分类。</td></tr>
+            <tr><td class="path">SpiralCategories.vue</td><td>首页主体。维护 5 个分类常量，把 hover / select 事件写入共享状态，驱动右侧面板与 3D 场景联动。</td></tr>
+            <tr><td class="path">SpiralScene.vue</td><td>three.js 场景：一条龙卷风式圆锥螺旋（底部半径 100 → 顶部 275、高度 300、约 1.5 圈），整体绕 Z 轴向左上倾斜 30°，内部继续绕漏斗轴自转；卡片落在螺旋上，越往上半径越大约、尺寸系数越大（0.72 → 1.08），两端用顶点 alpha 渐隐（不压黑，避免灰黑带）；<code>CSS2DRenderer</code> 渲染竖版玻璃卡；按相机距离逐帧缩放（近大远小）与透明度衰减；卡片按轨道位置侧转，鼠标移入时缓动转正面向镜头（悬停不再带动场景旋转）；水平拖拽方向与鼠标同向；射线拾取 hover、点击把镜头平滑推到该分类（点击空白 / Esc / 返回按钮退出）。</td></tr>
+            <tr><td class="path">FeaturedPanel.vue</td><td>右侧精选面板。标题与文章列表按当前分类切换（选中优先，其次悬停预览，默认回落到通用精选），「查看分类」跳转对应分类页。</td></tr>
+            <tr><td class="path">categoryState.ts</td><td>首页 3D 分类与右侧面板之间的共享状态：<code>hovered</code> 预览、<code>selected</code> 锁定。</td></tr>
+            <tr><td class="path">NovaSidebar.vue</td><td>品牌、头像、导航（含计数）、标签云、折叠按钮。导航与标签目前是写死的常量。</td></tr>
+            <tr><td class="path">styles/nova.css</td><td>Nova 主题的全部视觉（毛玻璃、渐变、卡片、播放条等），只在游客端引入。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>管理端</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模块</th><th>作用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="path">AdminLayout.vue</td><td><code>el-container</code> 布局：左侧 220px 菜单、顶栏面包屑与用户下拉（资料 / 退出登录），主区 <code>router-view</code>。</td></tr>
+            <tr><td class="path">Login.vue</td><td>表单预填 <code>admin / 123456</code>，调用 store 的 <code>login()</code>，成功后跳 <code>redirect</code> 或 <code>/dashboard</code>。</td></tr>
+            <tr><td class="path">Dashboard.vue</td><td>四个统计卡片，数值为 0 占位，等待后端统计接口。</td></tr>
+            <tr><td class="path">ArticleList / ArticleEdit</td><td>列表与编辑器骨架：新建 / 编辑共用 <code>ArticleEdit</code>，按 <code>route.params.id</code> 区分模式。</td></tr>
+            <tr><td class="path">Category / Tag / Comment / Log / Profile</td><td>对应模块的页面骨架，目前为静态占位。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>样式方案</h3>
+      <ul class="plain">
+        <li><strong>Tailwind</strong>：主要服务后台（布局、间距、颜色），扫描范围是 <code>index.html</code>、<code>admin.html</code>、<code>src/**/*.{vue,ts}</code>，主题里扩展了 <code>brand</code> 色阶。</li>
+        <li><strong>Element Plus</strong>：仅管理端引入，全局注册图标与中文语言包。</li>
+        <li><strong>手写 CSS</strong>：游客端 Nova 主题走 <code>src/styles/nova.css</code>，不走 Tailwind。</li>
+        <li><strong>图标</strong>：游客端用 <code>lucide-vue-next</code>，后台用 Element Plus 图标。</li>
+      </ul>
+    </section>
+
+    <!-- 5 -->
+    <section id="dataflow">
+      <h2><span class="num">05</span>请求链路与鉴权</h2>
+
+      <pre><code>页面 / store
+    ↓  request.get('/user/profile')
+axios（baseURL: '/api'）        ← 拦截器：config.headers.token = localStorage.blog_token
+    ↓  /api/user/profile
+Vite dev server 代理             ← server.proxy['/api']
+    ↓  去掉 /api 前缀
+http://localhost:8082/user/profile
+    ↓
+{ code: 1, data: {...}, msg: '' }   ← 响应拦截器：code === 1 直接返回 data</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>后端返回</th><th>拦截器行为</th></tr></thead>
+          <tbody>
+            <tr><td><code>code === 1</code></td><td>返回 <code>res.data</code>，业务代码拿到的就是 data</td></tr>
+            <tr><td><code>code === 401</code></td><td>清 token、提示「登录已过期」，在 <code>/admin</code> 路径下跳 <code>/admin.html#/login</code>，并 reject</td></tr>
+            <tr><td>其它 code</td><td><code>ElMessage.error(msg)</code> 后 reject</td></tr>
+            <tr><td>无 <code>code</code> 字段</td><td>视为非标准响应（如文件流），原样返回</td></tr>
+            <tr><td>HTTP 401</td><td>清 token 并 <code>router.push('/login')</code>（游客路由）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        类型层面，<code>request.ts</code> 用 <code>declare module 'axios'</code> 重载了实例方法，让 <code>request.get&lt;T&gt;()</code> 的返回值直接是 <code>T</code>，
+        与「拦截器已拆包」的运行时行为保持一致，业务侧不用再写 <code>.data.data</code>。
+      </p>
+
+      <div class="note info">
+        <span class="tag">跨域</span>
+        <p>开发期前端只请求同源的 <code>/api</code>，跨域由代理解决，后端不需要配 CORS；生产部署时通常由 Nginx 把 <code>/api</code> 转发到后端。</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="run">
+      <h2><span class="num">06</span>怎么跑起来</h2>
+
+      <div class="card">
+        <h3 style="margin-top:0">前置条件</h3>
+        <ul class="plain">
+          <li>Node.js：Vite 8 要求 <strong>Node ≥ 20.19 或 ≥ 22.12</strong>；npm 随 Node 自带。</li>
+          <li>后端服务：默认 <code>http://localhost:8082</code>。不启动也能看界面，但登录、拉资料等接口会失败。</li>
+        </ul>
+
+        <ol class="steps">
+          <li>
+            <h3>安装依赖</h3>
+            <p>在项目根目录执行（仓库里有 <code>package-lock.json</code>，推荐 <code>npm ci</code> 复现安装）：</p>
+            <pre><code>npm install</code></pre>
+          </li>
+          <li>
+            <h3>启动开发服务器</h3>
+            <pre><code>npm run dev</code></pre>
+            <p>Vite 固定端口 <code>5173</code> 并自动打开首页，同时把 <code>/api</code> 代理到 8082。</p>
+            <p>
+              游客端：<code>http://localhost:5173/</code><br />
+              管理端：<code>http://localhost:5173/admin.html#/login</code>
+            </p>
+          </li>
+          <li>
+            <h3>登录后台</h3>
+            <p>登录页已预填 <code>admin / 123456</code>，点击登录即调用 <code>POST /api/login</code>，成功后 token 写入 <code>localStorage.blog_token</code>。</p>
+          </li>
+          <li>
+            <h3>构建生产包</h3>
+            <pre><code>npm run build</code></pre>
+            <p>先跑 <code>vue-tsc -b</code> 做类型检查，再由 Vite 输出到 <code>dist/</code>，包含 <code>index.html</code> 与 <code>admin.html</code> 两套产物及按路由拆分的 chunk。</p>
+          </li>
+          <li>
+            <h3>本地预览构建结果（可选）</h3>
+            <pre><code>npm run preview</code></pre>
+            <p>用静态服务器托管 <code>dist/</code>。此时没有开发代理，<code>/api</code> 需要由部署层转发到后端。</p>
+          </li>
+        </ol>
+
+        <h3>常用脚本一览</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>命令</th><th>实际执行</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td class="path">npm run dev</td><td><code>vite</code></td><td>开发服务器，5173 端口，打开 <code>/</code></td></tr>
+              <tr><td class="path">npm run build</td><td><code>vue-tsc -b &amp;&amp; vite build</code></td><td>类型检查 + 双入口构建</td></tr>
+              <tr><td class="path">npm run preview</td><td><code>vite preview</code></td><td>预览 <code>dist/</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note warn">
+          <span class="tag">排错</span>
+          <p>接口一直 500 / 连接被拒：确认后端在 8082 启动；改了后端端口需同步改 <code>vite.config.ts</code> 的 <code>proxy.target</code>。后台一直跳登录页：看 localStorage 里 <code>blog_token</code> 是否存在，或接口是否返回了 <code>code: 401</code>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="status">
+      <h2><span class="num">07</span>当前完成度</h2>
+      <div class="card">
+        <p>这是「外壳与视觉已完成、业务接口待接入」的阶段，读写本文档时以此为准：</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>区域</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>游客端外壳</td>
+                <td>完成：三栏布局、星空背景、左倾 30° 的龙卷风漏斗卡片（由小到大、由聚到散、近大远小、按位置侧转、悬停转正并浮出、点击聚焦、Esc / 返回退出）、右侧面板按分类切换、播放条 UI</td>
+              </tr>
+              <tr>
+                <td>游客端页面</td>
+                <td>首页为真实 3D 组件；文章列表 / 详情 / 归档 / 标签 / 分类 / 搜索 / 关于均为占位卡片</td>
+              </tr>
+              <tr>
+                <td>管理端框架</td>
+                <td>完成：布局、菜单、路由守卫、登录页、用户下拉</td>
+              </tr>
+              <tr>
+                <td>管理端业务</td>
+                <td>仅登录与个人资料接通接口（<code>/login</code>、<code>/user/profile</code>）；其余页面为静态骨架</td>
+              </tr>
+              <tr>
+                <td>已装但暂未使用</td>
+                <td><code>markdown-it</code>、<code>md-editor-v3</code>、<code>highlight.js</code>、<code>dayjs</code>、<code>nprogress</code>、<code>@element-plus/icons-vue</code>（后台侧已全局注册）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>接入接口时的推荐路径：在 <code>src/api/</code> 里按领域补模块（如 <code>article.ts</code>），复用 <code>request</code>；页面侧用 Pinia store 或组合式函数缓存列表数据，避免直接在模板里发请求。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <hr />
+  本页为项目说明文档，放在 <code>docs/</code> 下，未加入 Vite 构建入口，不影响现有构建与运行。内容依据当前源码整理（2026-12）。
+</footer>
+
+</body>
+</html>

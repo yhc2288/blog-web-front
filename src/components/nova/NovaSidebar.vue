@@ -34,9 +34,9 @@
         :key="item.label"
         :to="item.to"
         class="nova-nav-item"
-        :class="{ 'is-active': item.active }"
+        :class="{ 'is-active': isActive(item.to) }"
       >
-        <component :is="item.icon" :size="15" />
+        <component :is="item.icon" :size="17" />
         <span class="nova-nav-label">{{ item.label }}</span>
         <span v-if="item.count" class="nova-nav-count">{{ item.count }}</span>
       </router-link>
@@ -67,8 +67,19 @@ import {
   Sparkles, ChevronsLeft, Github, Mail, Calendar,
   Home, FileText, Code2, Leaf, MapPin, Palette, Folder, User, Tag, ArrowRight, Heart, Cat,
 } from 'lucide-vue-next'
+import { useRoute } from 'vue-router'
 
 defineEmits<{ toggle: [] }>()
+
+const route = useRoute()
+
+// 判断某导航项是否为当前所在页面
+//   '/' 仅精确匹配（避免它高亮所有页面）
+//   其余项：路径完全相等，或处于其下一级子路径时高亮（如 /articles/5 → 全部文章）
+function isActive(to: string): boolean {
+  if (to === '/') return route.path === '/'
+  return route.path === to || route.path.startsWith(to + '/')
+}
 
 const socials = [
   { label: 'GitHub', icon: Github },
@@ -77,7 +88,7 @@ const socials = [
 ]
 
 const menus = [
-  { label: '首页', to: '/', icon: Home, count: 42, active: true },
+  { label: '首页', to: '/', icon: Home, count: 42 },
   { label: '全部文章', to: '/articles', icon: FileText, count: 42 },
   { label: '技术随笔', to: '/categories/1', icon: Code2, count: 15 },
   { label: '生活记录', to: '/categories/2', icon: Leaf, count: 8 },

@@ -8,12 +8,17 @@
 
 <script setup lang="ts">
 const stars = [
-  { top: '10%', left: '25%' },
-  { top: '20%', left: '60%', animationDelay: '.5s' },
-  { top: '15%', left: '80%', animationDelay: '1s' },
-  { top: '35%', left: '45%', animationDelay: '1.5s' },
-  { top: '5%', left: '50%', animationDelay: '2s' },
-  { top: '25%', left: '15%', animationDelay: '.8s' },
-  { top: '40%', left: '75%', animationDelay: '1.2s' },
+  { top: '8%',  left: '24%', width: '5px', height: '5px' },
+  { top: '18%', left: '58%', animationDelay: '.5s' },
+  { top: '12%', left: '82%', width: '5px', height: '5px', animationDelay: '1s' },
+  { top: '33%', left: '44%', animationDelay: '1.5s' },
+  { top: '5%',  left: '48%', width: '6px', height: '6px', animationDelay: '2s' },
+  { top: '24%', left: '14%', animationDelay: '.8s' },
+  { top: '40%', left: '76%', width: '5px', height: '5px', animationDelay: '1.2s' },
+  { top: '28%', left: '36%', animationDelay: '2.4s' },
+  { top: '46%', left: '60%', width: '5px', height: '5px', animationDelay: '.3s' },
+  { top: '16%', left: '68%', animationDelay: '1.7s' },
+  { top: '36%', left: '22%', animationDelay: '2.8s' },
+  { top: '52%', left: '86%', width: '5px', height: '5px', animationDelay: '2.1s' },
 ]
 </script>
