@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">🏷️ 标签管理</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><PriceTag /></el-icon>标签管理</h2>
         <p class="admin-page-desc">维护文章标签，删除标签会同时移除文章上的该标签关联</p>
       </div>
       <el-button type="primary" @click="openCreate">

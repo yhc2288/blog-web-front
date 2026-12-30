@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">👤 个人资料</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><User /></el-icon>个人资料</h2>
         <p class="admin-page-desc">修改昵称、头像、简介与爱好擅长，游客端「关于我」会同步展示</p>
       </div>
     </div>

@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">📋 操作日志</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><Tickets /></el-icon>操作日志</h2>
         <p class="admin-page-desc">记录后台增删改操作，可查看调用方法、参数与耗时</p>
       </div>
     </div>

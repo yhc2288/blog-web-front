@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">✍️ {{ isEdit ? '编辑文章' : '写新文章' }}</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><EditPen /></el-icon>{{ isEdit ? '编辑文章' : '写新文章' }}</h2>
         <p class="admin-page-desc">支持 Markdown 正文、分类与多标签，可保存草稿或直接发布</p>
       </div>
       <el-button @click="router.push('/articles')">

@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">📊 仪表盘</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><Odometer /></el-icon>仪表盘</h2>
         <p class="admin-page-desc">博客内容概览，快速进入待办事项</p>
       </div>
       <el-button :loading="loading" @click="fetchData">

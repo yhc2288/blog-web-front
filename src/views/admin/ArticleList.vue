@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">📝 文章管理</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><Document /></el-icon>文章管理</h2>
         <p class="admin-page-desc">管理全部文章，支持搜索筛选、草稿 / 发布切换与批量删除</p>
       </div>
       <el-button type="primary" @click="router.push('/articles/new')">

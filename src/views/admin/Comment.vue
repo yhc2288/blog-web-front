@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">💬 评论管理</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><ChatDotRound /></el-icon>评论管理</h2>
         <p class="admin-page-desc">审核游客评论，通过后才会在文章详情页展示</p>
       </div>
     </div>

@@ -2,7 +2,7 @@
   <div class="admin-page">
     <div class="admin-page-head">
       <div>
-        <h2 class="admin-page-title">📁 分类管理</h2>
+        <h2 class="admin-page-title"><el-icon class="admin-title-icon"><Folder /></el-icon>分类管理</h2>
         <p class="admin-page-desc">维护文章分类，分类下仍有文章时无法删除</p>
       </div>
       <el-button type="primary" @click="openCreate">
