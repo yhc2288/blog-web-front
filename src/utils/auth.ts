@@ -16,7 +16,14 @@ export const USER_KEY = 'blog_user'
 
 export function getUser(): Record<string, any> | null {
   const raw = localStorage.getItem(USER_KEY)
-  return raw ? JSON.parse(raw) : null
+  if (!raw) return null
+  try {
+    return JSON.parse(raw)
+  } catch {
+    // localStorage 里的用户信息被写坏时不应阻塞应用启动
+    removeUser()
+    return null
+  }
 }
 
 export function setUser(user: Record<string, any>): void {

@@ -24,6 +24,8 @@ async function onSubmit() {
   try {
     await userStore.login(form.username, form.password)
     router.replace((route.query.redirect as string) || '/dashboard')
+  } catch {
+    // 失败提示已在 axios 拦截器统一处理，这里只需结束 loading
   } finally { loading.value = false }
 }
 </script>
