@@ -7,6 +7,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import App from './admin/App.vue'
 import router from './router/admin'
 import './style.css'
+import './styles/admin.css'
 
 const app = createApp(App)
 

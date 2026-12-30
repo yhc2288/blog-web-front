@@ -50,8 +50,8 @@ request.interceptors.response.use(
     if (res.code === 401) {
       removeToken()
       ElMessage.error('登录已过期，请重新登录')
-      // 如果当前在管理端，跳转登录页
-      if (window.location.pathname.startsWith('/admin')) {
+      // 管理端入口是 /admin.html（hash 路由），游客端入口是首页
+      if (window.location.pathname.includes('admin')) {
         window.location.href = '/admin.html#/login'
       }
       return Promise.reject(new Error(res.msg || '未授权'))
@@ -63,7 +63,12 @@ request.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       removeToken()
-      router.push('/login')
+      ElMessage.error('登录已过期，请重新登录')
+      if (window.location.pathname.includes('admin')) {
+        window.location.href = '/admin.html#/login'
+      } else {
+        router.push('/login')
+      }
     } else {
       ElMessage.error(error.message || '网络错误')
     }
