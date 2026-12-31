@@ -20,6 +20,27 @@ export interface Category {
   updateTime?: string
 }
 
+export interface Series {
+  id: number
+  name: string
+  description?: string
+  coverImage?: string
+  categoryId?: number
+  categoryName?: string
+  sortOrder?: number
+  articleCount?: number
+  createTime?: string
+  updateTime?: string
+  articles?: Article[]
+}
+
+export interface SeriesQuery {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  categoryId?: number
+}
+
 export interface Article {
   id: number
   title: string
@@ -28,6 +49,9 @@ export interface Article {
   content?: string
   categoryId: number
   categoryName?: string
+  seriesId?: number
+  seriesName?: string
+  chapterOrder?: number
   status?: number // 0 草稿 1 已发布
   viewCount?: number
   likeCount?: number
@@ -36,6 +60,7 @@ export interface Article {
   tagIds?: number[]
   tags?: Tag[]
   liked?: boolean
+  syncSeries?: boolean
 }
 
 export interface ArticleQuery {

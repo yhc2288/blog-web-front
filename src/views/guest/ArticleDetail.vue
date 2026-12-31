@@ -29,6 +29,14 @@
               <span><Eye :size="11" /> {{ article.viewCount ?? 0 }} 次浏览</span>
               <span><MessageCircle :size="11" /> {{ commentCount }} 条评论</span>
             </div>
+            <div v-if="article.seriesId" class="gd-series-bar">
+              <router-link :to="`/series/${article.seriesId}`" class="gd-series-link">
+                <Layers :size="12" />
+                {{ article.seriesName || '所属合集' }}
+                <span v-if="article.chapterOrder" class="gd-series-order">第 {{ article.chapterOrder }} 篇</span>
+              </router-link>
+              <span v-if="chapters.length" class="gd-series-total">共 {{ chapters.length }} 篇</span>
+            </div>
             <div v-if="article.tags?.length" class="gd-tags">
               <button
                 v-for="t in article.tags"
@@ -52,6 +60,27 @@
             </button>
             <span v-if="likeTip" class="gd-tip">{{ likeTip }}</span>
           </div>
+
+          <section v-if="article.seriesId && chapters.length" class="gd-series-box">
+            <div class="gd-series-box-title">
+              <ListOrdered :size="12" />
+              本合集目录
+              <span class="gd-series-box-sub">{{ article.seriesName }}</span>
+            </div>
+            <ol class="gd-series-list">
+              <li
+                v-for="(c, i) in chapters"
+                :key="c.id"
+                class="gd-series-item"
+                :class="{ current: c.id === article.id }"
+                @click="open(c)"
+              >
+                <span class="gd-series-index">{{ c.chapterOrder ?? i + 1 }}</span>
+                <span class="gd-series-name">{{ c.title }}</span>
+                <span v-if="c.id === article.id" class="gd-series-cur">正在阅读</span>
+              </li>
+            </ol>
+          </section>
         </article>
 
         <aside v-if="toc.length" class="gd-side">
@@ -115,6 +144,8 @@ import {
   ChevronRight,
   Eye,
   Heart,
+  Layers,
+  ListOrdered,
   ListTree,
   MessageCircle,
   Sparkles,
@@ -125,15 +156,17 @@ import StateBlock from '@/components/guest/StateBlock.vue'
 import CommentSection from '@/components/guest/CommentSection.vue'
 import { fetchArticle, fetchNavigation, toggleLike } from '@/api/articles'
 import { fetchComments } from '@/api/comments'
+import { fetchSeriesDetail } from '@/api/series'
 import { renderMarkdown } from '@/utils/markdown'
 import type { TocItem } from '@/utils/markdown'
-import type { Article, ArticleNavigation } from '@/types/blog'
+import type { Article, ArticleNavigation, Series } from '@/types/blog'
 
 const route = useRoute()
 const router = useRouter()
 
 const article = ref<Article | null>(null)
 const navigation = ref<ArticleNavigation>({ prev: null, next: null, related: [] })
+const series = ref<Series | null>(null)
 const html = ref('')
 const toc = ref<TocItem[]>([])
 const loading = ref(true)
@@ -141,6 +174,7 @@ const error = ref(false)
 const errorText = ref('')
 const likeTip = ref('')
 const commentCount = ref(0)
+const chapters = computed(() => series.value?.articles ?? [])
 const dateText = computed(() =>
   article.value?.createTime ? dayjs(article.value.createTime).format('YYYY-MM-DD') : '',
 )
@@ -149,6 +183,7 @@ async function load() {
   loading.value = true
   error.value = false
   likeTip.value = ''
+  series.value = null
   const id = Number(route.params.id)
   if (!id) {
     error.value = true
@@ -164,6 +199,9 @@ async function load() {
     toc.value = rendered.toc
     navigation.value = await fetchNavigation(id).catch(() => ({ prev: null, next: null, related: [] }))
     commentCount.value = (await fetchComments(id).catch(() => [])).length
+    if (data.seriesId) {
+      series.value = await fetchSeriesDetail(data.seriesId).catch(() => null)
+    }
     document.title = `${data.title} - NovaBlog`
   } catch (e) {
     error.value = true
@@ -198,13 +236,14 @@ function open(a: Article | null) {
 
 onMounted(load)
 
-// 上一篇/下一篇、相关文章跳转会复用组件，监听 id 变化重新加载并回到顶部
+// 上一篇/下一篇、相关文章、合集目录跳转会复用组件，监听 id 变化重新加载并回到顶部
 watch(
   () => route.params.id,
   () => {
     article.value = null
     html.value = ''
     toc.value = []
+    series.value = null
     load()
     document.querySelector('.g-surface')?.scrollTo({ top: 0 })
   },
@@ -268,6 +307,75 @@ watch(
 .gd-like.liked { color: #fff; border-color: transparent; background: linear-gradient(135deg, #f472b6, #f9a8d4); }
 .gd-like-count { font-weight: 600; opacity: 0.85; }
 .gd-tip { font-size: 11.5px; color: #8e7cb8; }
+
+.gd-series-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gd-series-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #8b4fc0;
+  background: rgba(192, 132, 252, 0.12);
+  border: 1px solid rgba(192, 132, 252, 0.24);
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.gd-series-link:hover { background: rgba(192, 132, 252, 0.2); transform: translateY(-1px); }
+.gd-series-order { font-weight: 600; opacity: 0.85; }
+.gd-series-total { font-size: 11px; color: #9583bd; }
+
+.gd-series-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(140, 120, 190, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gd-series-box-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; color: #3b2f63; }
+.gd-series-box-title svg { color: #a45fdc; }
+.gd-series-box-sub { font-weight: 600; color: #9583bd; }
+.gd-series-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gd-series-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(252, 247, 252, 0.75);
+  border: 1px solid rgba(176, 148, 210, 0.18);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.gd-series-item:hover { transform: translateY(-1px); border-color: rgba(192, 132, 252, 0.45); background: rgba(252, 247, 252, 0.98); }
+.gd-series-item.current { background: linear-gradient(135deg, rgba(192, 132, 252, 0.16), rgba(249, 168, 212, 0.14)); border-color: rgba(192, 132, 252, 0.38); }
+.gd-series-index {
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #c084fc, #f9a8d4);
+}
+.gd-series-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a3c73;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gd-series-cur { font-size: 10.5px; font-weight: 700; color: #8b4fc0; flex-shrink: 0; }
 
 .gd-side { position: sticky; top: 4px; }
 .gd-toc { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 3px; max-height: 60vh; overflow-y: auto; }

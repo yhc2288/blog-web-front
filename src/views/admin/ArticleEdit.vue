@@ -43,9 +43,40 @@
             </el-form-item>
 
             <el-form-item label="所属分类" prop="categoryId">
-              <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%">
+              <el-select
+                v-model="form.categoryId"
+                placeholder="请选择分类"
+                style="width: 100%"
+                @change="handleCategoryChange"
+              >
                 <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
               </el-select>
+            </el-form-item>
+
+            <el-form-item label="所属合集">
+              <el-select
+                v-model="form.seriesId"
+                clearable
+                placeholder="不属于任何合集"
+                style="width: 100%"
+                @change="handleSeriesChange"
+              >
+                <el-option v-for="s in seriesList" :key="s.id" :label="s.name" :value="s.id" />
+              </el-select>
+              <p v-if="form.categoryId && !seriesList.length" class="side-tip">
+                该分类下还没有合集，可先到「合集管理」创建
+              </p>
+            </el-form-item>
+
+            <el-form-item v-if="form.seriesId" label="连载顺序">
+              <el-input-number
+                v-model="form.chapterOrder"
+                :min="1"
+                :max="999"
+                controls-position="right"
+                style="width: 100%"
+              />
+              <p class="side-tip">同一合集内按此数值从小到大排列</p>
             </el-form-item>
 
             <el-form-item label="文章标签">
@@ -104,9 +135,10 @@ import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 import { createArticle, getAdminArticle, updateArticle } from '@/api/articles'
 import { listCategories } from '@/api/categories'
+import { fetchSeries } from '@/api/series'
 import { listTags } from '@/api/tags'
 import { uploadFile } from '@/api/uploads'
-import type { Category, Tag } from '@/types/blog'
+import type { Category, Series, Tag } from '@/types/blog'
 
 const route = useRoute()
 const router = useRouter()
@@ -117,6 +149,7 @@ const saving = ref(false)
 const formRef = ref<FormInstance>()
 const categories = ref<Category[]>([])
 const tags = ref<Tag[]>([])
+const seriesList = ref<Series[]>([])
 
 const form = reactive({
   id: undefined as number | undefined,
@@ -125,6 +158,8 @@ const form = reactive({
   content: '',
   coverImage: '',
   categoryId: undefined as number | undefined,
+  seriesId: undefined as number | undefined,
+  chapterOrder: undefined as number | undefined,
   tagIds: [] as number[],
   status: 0,
 })
@@ -141,6 +176,30 @@ async function handleCoverUpload(options: UploadRequestOptions) {
   ElMessage.success('封面上传成功')
 }
 
+/** 加载当前分类下可选合集 */
+async function loadSeries() {
+  if (!form.categoryId) {
+    seriesList.value = []
+    return
+  }
+  seriesList.value = await fetchSeries(form.categoryId).catch(() => [])
+}
+
+/** 切换分类后，原合集不再适用，清空合集与章节顺序并重新拉取可选合集 */
+function handleCategoryChange() {
+  form.seriesId = undefined
+  form.chapterOrder = undefined
+  loadSeries()
+}
+
+/** 清空合集时一并清空章节顺序 */
+function handleSeriesChange(value?: number) {
+  if (!value) {
+    form.seriesId = undefined
+    form.chapterOrder = undefined
+  }
+}
+
 async function handleSave() {
   if (!formRef.value) return
   try {
@@ -150,7 +209,8 @@ async function handleSave() {
   }
   saving.value = true
   try {
-    const payload = { ...form }
+    // syncSeries: 让后端全量覆盖合集与章节顺序（取消合集时才能置空）
+    const payload = { ...form, syncSeries: true }
     if (isEdit.value) {
       await updateArticle(payload)
     } else {
@@ -179,9 +239,12 @@ onMounted(async () => {
       content: article.content ?? '',
       coverImage: article.coverImage ?? '',
       categoryId: article.categoryId,
+      seriesId: article.seriesId,
+      chapterOrder: article.chapterOrder,
       status: article.status ?? 0,
       tagIds: (article.tags ?? []).map((t) => t.id).filter((id) => id != null),
     })
+    await loadSeries()
   } finally {
     loading.value = false
   }
@@ -258,5 +321,11 @@ onMounted(async () => {
 }
 .side-actions .el-button {
   margin-left: 0;
+}
+.side-tip {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #9a8fb2;
 }
 </style>

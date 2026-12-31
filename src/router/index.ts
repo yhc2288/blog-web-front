@@ -48,6 +48,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '分类', wide: true },
       },
       {
+        path: 'series/:seriesId',
+        name: 'SeriesDetail',
+        component: () => import('@/views/guest/SeriesDetail.vue'),
+        meta: { title: '合集', wide: true },
+      },
+      {
         path: 'search',
         name: 'Search',
         component: () => import('@/views/guest/Search.vue'),

@@ -12,6 +12,7 @@ import type {
   Comment,
   LikeResult,
   PageResult,
+  Series,
   Tag,
 } from '@/types/blog'
 
@@ -122,6 +123,32 @@ function buildContent(article: Article): string {
   return lines.join('\n')
 }
 
+// 合集（系列）：mock 下用来演示游客端的合集展示与连载顺序
+const SERIES: Series[] = [
+  { id: 1, name: 'NovaBlog 从零搭建', description: '把想法一点点变成能跑的个人博客', categoryId: 1, categoryName: '技术', sortOrder: 1 },
+  { id: 2, name: '人生整理术', description: '把日常过得更清楚一点的一小组练习', categoryId: 2, categoryName: '生活', sortOrder: 2 },
+  { id: 3, name: '旅行手记', description: '路上的风景与心情，按行程顺序连载', categoryId: 3, categoryName: '旅行', sortOrder: 3 },
+  { id: 4, name: '界面设计基础', description: '配色、留白与动效的入门笔记', categoryId: 4, categoryName: '设计', sortOrder: 4 },
+]
+
+// 文章 id → 所属合集与章节顺序
+const SERIES_ASSIGN: Record<number, { seriesId: number; order: number }> = {
+  1: { seriesId: 1, order: 1 },
+  2: { seriesId: 1, order: 2 },
+  3: { seriesId: 1, order: 3 },
+  4: { seriesId: 1, order: 4 },
+  5: { seriesId: 2, order: 1 },
+  6: { seriesId: 2, order: 2 },
+  7: { seriesId: 2, order: 3 },
+  8: { seriesId: 2, order: 4 },
+  9: { seriesId: 3, order: 1 },
+  10: { seriesId: 3, order: 2 },
+  11: { seriesId: 3, order: 3 },
+  13: { seriesId: 4, order: 1 },
+  14: { seriesId: 4, order: 2 },
+  15: { seriesId: 4, order: 3 },
+}
+
 function makeArticles(): Article[] {
   return SEEDS.map((s, i) => {
     const tags = s.tags.map((id) => TAGS.find((t) => t.id === id)!).filter(Boolean)
@@ -138,6 +165,12 @@ function makeArticles(): Article[] {
       createTime: `${s.date}T09:${String(10 + (i % 40)).padStart(2, '0')}:00`,
       tags,
       liked: false,
+    }
+    const series = SERIES_ASSIGN[article.id]
+    if (series) {
+      article.seriesId = series.seriesId
+      article.chapterOrder = series.order
+      article.seriesName = SERIES.find((x) => x.id === series.seriesId)?.name
     }
     article.content = buildContent(article)
     return article
@@ -251,6 +284,26 @@ export async function mockCategories() {
     { id: 4, name: '设计', description: '界面、配色与动效' },
     { id: 5, name: '项目', description: '从想法到能跑起来' },
   ]
+}
+
+export async function mockSeries(categoryId?: number): Promise<Series[]> {
+  await delay(80)
+  const withCount = SERIES.map((s) => ({
+    ...s,
+    articleCount: articles.filter((a) => a.seriesId === s.id).length,
+  }))
+  const list = categoryId ? withCount.filter((s) => s.categoryId === categoryId) : withCount
+  return list.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+}
+
+export async function mockSeriesDetail(id: number): Promise<Series> {
+  await delay(120)
+  const series = SERIES.find((s) => s.id === id)
+  if (!series) throw new Error('合集不存在')
+  const list = articles
+    .filter((a) => a.seriesId === id)
+    .sort((a, b) => (a.chapterOrder ?? 0) - (b.chapterOrder ?? 0))
+  return { ...series, articleCount: list.length, articles: list.map((a) => ({ ...a, content: undefined })) }
 }
 
 export async function mockComments(articleId: number): Promise<Comment[]> {

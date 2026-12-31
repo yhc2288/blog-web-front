@@ -70,6 +70,15 @@
         <el-table-column label="分类" width="120">
           <template #default="{ row }">{{ row.categoryName || '未分类' }}</template>
         </el-table-column>
+        <el-table-column label="合集" width="160">
+          <template #default="{ row }">
+            <span v-if="row.seriesId">
+              {{ row.seriesName || '已关联合集' }}
+              <span v-if="row.chapterOrder" class="series-order">第 {{ row.chapterOrder }} 篇</span>
+            </span>
+            <span v-else class="text-gray-400">—</span>
+          </template>
+        </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" effect="light" round>
@@ -263,5 +272,10 @@ onMounted(async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 380px;
+}
+.series-order {
+  margin-left: 4px;
+  font-size: 11.5px;
+  color: #9a8fb2;
 }
 </style>
