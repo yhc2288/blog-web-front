@@ -21,10 +21,23 @@
       <div class="nova-avatar-name">Nova</div>
       <div class="nova-avatar-sub">Developer · Writer · Dreamer</div>
       <div class="nova-social-row">
-        <span v-for="s in socials" :key="s.label" class="nova-social-btn" :title="s.label">
-          <component :is="s.icon" :size="13" />
-        </span>
+        <a
+          class="nova-social-btn"
+          :href="GITHUB_URL"
+          target="_blank"
+          rel="noopener"
+          title="GitHub"
+        >
+          <Github :size="13" />
+        </a>
+        <button class="nova-social-btn" type="button" title="复制邮箱" @click="copyEmail">
+          <Mail :size="13" />
+        </button>
+        <router-link class="nova-social-btn" to="/archive" title="归档">
+          <Calendar :size="13" />
+        </router-link>
       </div>
+      <span v-if="copied" class="nova-social-tip">邮箱已复制</span>
     </div>
 
     <!-- 导航 -->
@@ -90,11 +103,20 @@ function isActive(to: string): boolean {
   return route.path === to || route.path.startsWith(to + '/')
 }
 
-const socials = [
-  { label: 'GitHub', icon: Github },
-  { label: '邮箱', icon: Mail },
-  { label: '归档', icon: Calendar },
-]
+const GITHUB_URL = 'https://github.com/yhc2288'
+const CONTACT_EMAIL = 'hello@novablog.dev'
+
+const copied = ref(false)
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(CONTACT_EMAIL)
+  } catch {
+    // 剪贴板不可用时静默失败，仍然给出提示
+  }
+  copied.value = true
+  setTimeout(() => (copied.value = false), 1600)
+}
 
 // 分类不写死在侧边栏：数量不可控，交由文章列表页的 tab 呈现
 const menus = [
@@ -123,4 +145,11 @@ onMounted(async () => {
 
 <style scoped>
 .nova-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.nova-social-tip {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 10px;
+  color: #8b7cb0;
+}
 </style>

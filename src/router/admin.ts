@@ -20,6 +20,7 @@ const adminRoutes: RouteRecordRaw[] = [
       { path: 'articles/edit/:id', name: 'ArticleEdit', component: () => import('@/views/admin/ArticleEdit.vue'), meta: { title: '编辑文章' } },
       { path: 'categories', name: 'Category', component: () => import('@/views/admin/Category.vue'), meta: { title: '分类管理' } },
       { path: 'series', name: 'Series', component: () => import('@/views/admin/Series.vue'), meta: { title: '合集管理' } },
+      { path: 'music', name: 'Music', component: () => import('@/views/admin/Music.vue'), meta: { title: '音乐管理' } },
       { path: 'tags', name: 'Tag', component: () => import('@/views/admin/Tag.vue'), meta: { title: '标签管理' } },
       { path: 'comments', name: 'Comment', component: () => import('@/views/admin/Comment.vue'), meta: { title: '评论管理' } },
       { path: 'logs', name: 'Log', component: () => import('@/views/admin/Log.vue'), meta: { title: '操作日志' } },

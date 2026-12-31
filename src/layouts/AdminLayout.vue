@@ -15,6 +15,7 @@
         <el-menu-item index="/articles"><el-icon><Document /></el-icon><span>文章管理</span></el-menu-item>
         <el-menu-item index="/categories"><el-icon><Folder /></el-icon><span>分类管理</span></el-menu-item>
         <el-menu-item index="/series"><el-icon><Collection /></el-icon><span>合集管理</span></el-menu-item>
+        <el-menu-item index="/music"><el-icon><Headset /></el-icon><span>音乐管理</span></el-menu-item>
         <el-menu-item index="/tags"><el-icon><PriceTag /></el-icon><span>标签管理</span></el-menu-item>
         <el-menu-item index="/comments"><el-icon><ChatDotRound /></el-icon><span>评论管理</span></el-menu-item>
         <el-menu-item index="/logs"><el-icon><Tickets /></el-icon><span>操作日志</span></el-menu-item>

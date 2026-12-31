@@ -41,6 +41,47 @@ export interface SeriesQuery {
   categoryId?: number
 }
 
+export interface Song {
+  id: number
+  playlistId: number
+  playlistName?: string
+  title: string
+  artist?: string
+  coverImage?: string
+  audioUrl: string
+  duration?: number // 时长（秒）
+  sortOrder?: number
+  createTime?: string
+  updateTime?: string
+}
+
+export interface Playlist {
+  id: number
+  name: string
+  description?: string
+  coverImage?: string
+  sortOrder?: number
+  enabled?: number // 1 启用 0 停用
+  songCount?: number
+  songs?: Song[]
+  createTime?: string
+  updateTime?: string
+}
+
+export interface PlaylistQuery {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  enabled?: number
+}
+
+export interface SongQuery {
+  page?: number
+  pageSize?: number
+  keyword?: string
+  playlistId?: number
+}
+
 export interface Article {
   id: number
   title: string
