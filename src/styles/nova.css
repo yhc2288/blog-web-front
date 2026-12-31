@@ -188,6 +188,7 @@
 .nova-tags-more {
   margin-left: auto; display: flex; align-items: center; gap: 2px;
   font-size: 9px; color: #9583bd; font-weight: 500; cursor: pointer;
+  text-decoration: none;
 }
 .nova-tag-cloud { display: flex; flex-wrap: wrap; gap: 5px; max-height: 92px; overflow: hidden; }
 .nova-tag {
@@ -195,6 +196,7 @@
   background: rgba(255, 255, 255, 0.62); color: #6f5e97;
   border: 1px solid rgba(255, 255, 255, 0.9);
   cursor: pointer; transition: all 0.15s;
+  text-decoration: none;
 }
 .nova-tag:hover { background: #fff; color: #9b6fd4; }
 

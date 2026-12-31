@@ -38,7 +38,7 @@
       >
         <component :is="item.icon" :size="17" />
         <span class="nova-nav-label">{{ item.label }}</span>
-        <span v-if="item.count" class="nova-nav-count">{{ item.count }}</span>
+        <span v-if="item.withCount" class="nova-nav-count">{{ total }}</span>
       </router-link>
     </nav>
 
@@ -47,10 +47,15 @@
       <div class="nova-tags-title">
         <Tag :size="12" />
         标签云
-        <span class="nova-tags-more">查看全部 <ArrowRight :size="10" /></span>
+        <router-link to="/search" class="nova-tags-more">查看全部 <ArrowRight :size="10" /></router-link>
       </div>
       <div class="nova-tag-cloud">
-        <span v-for="t in tags" :key="t" class="nova-tag">{{ t }}</span>
+        <router-link
+          v-for="t in tags"
+          :key="t.id"
+          :to="`/tags/${t.id}`"
+          class="nova-tag"
+        >{{ t.name }}</router-link>
       </div>
     </div>
 
@@ -65,9 +70,13 @@
 <script setup lang="ts">
 import {
   Sparkles, ChevronsLeft, Github, Mail, Calendar,
-  Home, FileText, Code2, Leaf, MapPin, Palette, Folder, User, Tag, ArrowRight, Heart, Cat,
+  Home, FileText, User, Tag, ArrowRight, Heart, Cat,
 } from 'lucide-vue-next'
+import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { fetchArticles } from '@/api/articles'
+import { fetchTags } from '@/api/tags'
+import type { Tag as TagItem } from '@/types/blog'
 
 defineEmits<{ toggle: [] }>()
 
@@ -87,18 +96,29 @@ const socials = [
   { label: '归档', icon: Calendar },
 ]
 
+// 分类不写死在侧边栏：数量不可控，交由文章列表页的 tab 呈现
 const menus = [
-  { label: '首页', to: '/', icon: Home, count: 42 },
-  { label: '全部文章', to: '/articles', icon: FileText, count: 42 },
-  { label: '技术随笔', to: '/categories/1', icon: Code2, count: 15 },
-  { label: '生活记录', to: '/categories/2', icon: Leaf, count: 8 },
-  { label: '旅行摄影', to: '/categories/3', icon: MapPin, count: 7 },
-  { label: '设计灵感', to: '/categories/4', icon: Palette, count: 6 },
-  { label: '项目笔记', to: '/categories/5', icon: Folder, count: 6 },
+  { label: '首页', to: '/', icon: Home, withCount: true },
+  { label: '全部文章', to: '/articles', icon: FileText, withCount: true },
+  { label: '归档', to: '/archive', icon: Calendar },
   { label: '关于我', to: '/about', icon: User },
 ]
 
-const tags = ['JavaScript', 'Vue', 'React', 'AI', '摄影', '生活', '设计', '思考']
+const total = ref(0)
+const tags = ref<TagItem[]>([])
+
+onMounted(async () => {
+  try {
+    total.value = (await fetchArticles({ page: 1, pageSize: 1 })).total ?? 0
+  } catch {
+    total.value = 0
+  }
+  try {
+    tags.value = (await fetchTags()).slice(0, 8)
+  } catch {
+    tags.value = []
+  }
+})
 </script>
 
 <style scoped>
